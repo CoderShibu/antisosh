@@ -195,7 +195,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const savedTheme = localStorage.getItem('antisosh-theme') as Theme;
     const savedLang = localStorage.getItem('antisosh-lang') as Language;
     
-    if (savedTheme) setTheme(savedTheme);
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else {
+      // Apply dark theme by default on initial load
+      document.documentElement.classList.add('dark');
+    }
     if (savedLang) setLanguage(savedLang);
   }, []);
 
