@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Gamepad2, Trophy, Heart, Clock, ArrowRight, RotateCcw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/contexts/AppContext';
@@ -73,6 +73,18 @@ export default function EscapeGame() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [timeLeft, setTimeLeft] = useState(15);
 
+  const handleTimeout = useCallback(() => {
+    setLives(prevLives => {
+      const newLives = prevLives - 1;
+      setShowFeedback(true);
+      setSelectedOption(-1);
+      if (newLives <= 1) {
+        setTimeout(() => setGameState('complete'), 2000);
+      }
+      return newLives;
+    });
+  }, []);
+
   useEffect(() => {
     if (gameState === 'playing' && !showFeedback && timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
@@ -80,7 +92,7 @@ export default function EscapeGame() {
     } else if (timeLeft === 0 && !showFeedback) {
       handleTimeout();
     }
-  }, [gameState, timeLeft, showFeedback]);
+  }, [gameState, timeLeft, showFeedback, handleTimeout]);
 
   const startGame = () => {
     setGameState('playing');
@@ -88,15 +100,6 @@ export default function EscapeGame() {
     setScore(0);
     setLives(3);
     setTimeLeft(15);
-  };
-
-  const handleTimeout = () => {
-    setLives(lives - 1);
-    setShowFeedback(true);
-    setSelectedOption(-1);
-    if (lives <= 1) {
-      setTimeout(() => setGameState('complete'), 2000);
-    }
   };
 
   const selectOption = (index: number) => {
